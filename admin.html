@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0f17">
+  <title>Admin Dashboard · Tajiri POS</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; }
+    body { overflow: hidden; background: #0b0f17; }
+  </style>
+</head>
+<body>
+  <iframe title="Tajiri POS admin dashboard"></iframe>
+  <script>
+    const appPath = window.location.protocol === "file:" ? "index.html" : "/index.html";
+    document.querySelector("iframe").src = `${appPath}?roleShell=admin`;
+  </script>
+</body>
+</html>

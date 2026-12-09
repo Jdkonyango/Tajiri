@@ -1,0 +1,17 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+
+# Generated application and test output
+/coverage/
+/dist/
+/.jest-output.json
+/jest-*.out
+/jest-*.err
+/test-run.out
+/test-run.err
+
+# Local Netlify folder
+.netlify

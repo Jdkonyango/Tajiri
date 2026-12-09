@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/" />
+  <script>
+    if (window.location.protocol === "file:") {
+      document.querySelector("base").href = new URL(".", window.location.href).href;
+    }
+  </script>
+  <title>Tajiri POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" id="appStyles" />
+  <link rel="stylesheet" href="welcome.css" id="welcomeStyles" />
+  <link rel="stylesheet" href="floating-cart.css" id="floatingCartStyles" />
+  <link rel="stylesheet" href="signup.css" id="signupStyles" />
+  <style>
+    #appView[hidden], #welcomeView[hidden], #signupView[hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="appView" hidden>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse navigation" aria-controls="primarySidebar" aria-expanded="true">
+        <span aria-hidden="true">☰</span>
+      </button>
+      <div class="brand" id="logo">
+        <span class="brand-mark">t</span>
+        <span>Tajiri POS</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Primary sections">
+        <button class="nav-button topbar-tab active" type="button" aria-label="Sales" data-view="Sales">Sales</button>
+        <button class="nav-button topbar-tab" type="button" aria-label="Inventory" data-view="Inventory">Inventory</button>
+        <button class="nav-button topbar-tab" type="button" aria-label="Customers" data-view="Customers">Customers</button>
+      </nav>
+      <div class="topbar-actions">
+        <span class="status-dot" id="statusDot" title="Online"></span><span class="store-name" id="storeName">Main Store</span>
+        <button class="icon-button" aria-label="Notifications">♧</button>
+
+        <div class="more-menu-wrap">
+          <button class="more-button" id="moreButton" aria-expanded="false" aria-label="More">More ▾</button>
+          <div class="more-dropdown" id="moreDropdown" hidden>
+            <button class="more-menu-item" data-view="Admin Dashboard">▦ Admin dashboard</button>
+            <button class="more-menu-item" data-view="Cashier Dashboard">▣ Cashier dashboard</button>
+            <button class="more-menu-item" data-view="Inventory">▤ Inventory</button>
+            <button class="more-menu-item" data-view="Customers">♙ Customers</button>
+            <button class="more-menu-item" data-view="Staff">♟ Staff</button>
+            <button class="more-menu-item" data-view="Reports">▥ Reports</button>
+            <button class="more-menu-item" data-view="Returns">↩ Returns & refunds</button>
+            <button class="more-menu-item" data-view="Settings">⚙ Settings</button>
+            <button class="more-menu-item" data-view="Receipts">▧ Receipts</button>
+            <button class="more-menu-item" data-view="Operations">✦ Operations</button>
+            <button class="more-menu-item" data-view="Expenses">▮ Expenses</button>
+            <button class="more-menu-item" data-view="Suppliers">⇄ Suppliers</button>
+            <button class="more-menu-item" data-view="Cash Book">▤ Cash Book</button>
+            <button class="more-menu-item" id="downloadDataButton" type="button">⇩ Download data</button>
+            <button class="more-menu-item" id="aboutButton" type="button">ⓘ About Tajiri POS</button>
+          </div>
+        </div>
+
+        <div class="topbar-user" id="userProfile" aria-label="Signed-in user profile">
+          <span class="user-avatar" id="userInitials" aria-hidden="true"></span>
+          <span class="user-profile-copy"><strong id="userName"></strong><small id="userRole"></small></span>
+        </div>
+        <button class="logout-button">↪ Logout</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <nav class="sidebar" id="primarySidebar" aria-label="Main navigation">
+        <div class="station-card" aria-label="Station T1, Station A"><strong>T1</strong><small>Station A</small></div>
+        <button class="nav-button active" aria-label="Sales" data-view="Sales"><span aria-hidden="true">▣</span><small>Sales</small></button>
+        <button class="nav-button" aria-label="Inventory" data-view="Inventory"><span aria-hidden="true">▤</span><small>Inventory</small></button>
+        <button class="nav-button" aria-label="Customers" data-view="Customers"><span aria-hidden="true">♙</span><small>Customers</small></button>
+        <button class="nav-button" aria-label="Staff" data-view="Staff"><span aria-hidden="true">♟</span><small>Staff</small></button>
+        <button class="nav-button" aria-label="Reports" data-view="Reports"><span aria-hidden="true">▥</span><small>Reports</small></button>
+        <button class="nav-button" aria-label="Settings" data-view="Settings"><span aria-hidden="true">⚙</span><small>Settings</small></button>
+        <button class="nav-button" aria-label="Receipts" data-view="Receipts"><span aria-hidden="true">▧</span><small>Receipts</small></button>
+        <button class="nav-button" aria-label="Operations" data-view="Operations"><span aria-hidden="true">✦</span><small>Operations</small></button>
+        <div class="sidebar-spacer"></div>
+      </nav>
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" tabindex="-1" hidden></button>
+
+      <main class="main-content">
+        <section class="sales-area" data-view="Sales">
+          <h1 class="sr-only" id="pageTitle">New sale</h1>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="productSearch" type="search" placeholder="Search products by name or scan barcode" autocomplete="off" />
+            <button class="barcode-button" id="barcodeSearchButton" type="button"><span aria-hidden="true">▥</span> By barcode</button>
+            <div class="search-suggestions" id="searchSuggestions" hidden></div>
+            <span class="shortcut">⌘ K</span>
+          </div>
+
+          <div class="sales-stock-pulse" aria-label="Inventory snapshot">
+            <div class="sales-pulse-card pulse-green"><span class="pulse-icon">✦</span><div><small>Stock ready</small><strong id="salesStockReady">0 items</strong></div></div>
+            <div class="sales-pulse-card pulse-pink"><span class="pulse-icon">!</span><div><small>Needs attention</small><strong id="salesLowStock">0 low</strong></div></div>
+            <div class="sales-pulse-card pulse-blue"><span class="pulse-icon">↗</span><div><small>Top seller</small><strong id="salesTopSeller">—</strong></div></div>
+          </div>
+
+          <div class="catalog-header">
+            <h2>Cart <span id="cartCount">0 items</span></h2>
+            <button class="text-button clear-sale-button" id="clearSale" type="button">Clear sale</button>
+            <button class="text-button" id="addCustom">＋ Add custom item</button>
+          </div>
+
+          <div class="cart-table">
+            <div class="table-head"><span>Item</span><span>Qty</span><span>Unit Price</span><span>Line Total</span><span></span></div>
+            <div id="cartItems" class="cart-items"></div>
+            <div id="emptyState" class="empty-state">
+              <div class="empty-icon">＋</div>
+              <strong>Your cart is empty</strong>
+              <span>Search for a product or choose one below to begin.</span>
+            </div>
+          </div>
+
+          <div class="quick-products" aria-hidden="true">
+            <div class="quick-heading"><h2>Quick add</h2><button class="text-button" id="viewCatalog">View catalog →</button></div>
+            <div class="product-grid" id="productGrid"></div>
+          </div>
+
+          <div class="lower-actions" aria-label="Sale actions">
+            <button class="lower-action active" id="lowerCash"><span>▣</span><strong>Cash</strong></button>
+            <button class="lower-action" id="lowerMpesa"><span>▥</span><strong>M-Pesa</strong></button>
+            <button class="lower-action" id="lowerPaybill"><span>▤</span><strong>Paybill</strong></button>
+            <button class="lower-action" id="lowerSplit"><span>↔</span><strong>Split payment</strong></button>
+            <button class="lower-action" id="lowerPoints"><span>♧</span><strong>Redeem points</strong></button>
+            <button class="lower-action" id="lowerDebt"><span>▭</span><strong>Debt</strong></button>
+            <button class="complete-sale-button" id="completeSale">✓ Complete sale</button>
+            <button class="lower-new-sale" id="lowerNewSale">＋ New sale</button>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view="Admin Dashboard" hidden>
+          <div class="panel-header dashboard-heading"><div><p class="eyebrow">TAJIRI POS · OVERVIEW</p><h2>Dashboard</h2></div><span class="dashboard-date" id="adminDashboardDate"></span></div>
+          <div class="panel-grid admin-summary-grid">
+            <article class="panel-card dashboard-metric metric-sales"><span><i aria-hidden="true">↗</i> Sales today</span><strong id="adminSalesToday">KES 0.00</strong><small><b id="adminOrdersToday">0</b> transactions</small></article>
+            <article class="panel-card dashboard-metric metric-profit"><span><i aria-hidden="true">＋</i> Estimated profit</span><strong id="adminProfit">KES 0.00</strong><small>All recorded sales</small></article>
+            <article class="panel-card dashboard-metric metric-stock"><span><i aria-hidden="true">▦</i> Products in stock</span><strong id="adminStockUnits">0</strong><small>Units across products</small></article>
+            <article class="panel-card dashboard-metric metric-alert"><span><i aria-hidden="true">!</i> Low stock items</span><strong id="adminLowStock">0</strong><small>At or below reorder level</small></article>
+          </div>
+          <div class="dashboard-quick-actions" aria-label="Quick actions">
+            <span>Quick actions</span>
+            <button class="dashboard-link dashboard-action-primary" type="button" data-view="Sales"><b aria-hidden="true">＋</b> New sale</button>
+            <button class="dashboard-link" id="dashboardAddProduct" type="button" data-view="Inventory"><b aria-hidden="true">▦</b> Add product</button>
+            <button class="dashboard-link" type="button" data-view="Reports"><b aria-hidden="true">▤</b> Reports</button>
+            <button class="dashboard-link" type="button" data-view="Staff"><b aria-hidden="true">♙</b> Manage users</button>
+            <button class="dashboard-link" type="button" data-view="Expenses"><b aria-hidden="true">−</b> Expenses</button>
+          </div>
+          <div class="admin-dashboard-grid">
+            <section class="dashboard-card dashboard-sales-chart" aria-labelledby="adminSalesHeading">
+              <div class="dashboard-card-heading"><div><h3 id="adminSalesHeading">Sales overview</h3><p>Daily sales · last 7 days</p></div><span class="dashboard-card-badge">7 days</span></div>
+              <div class="dashboard-chart" id="adminSalesChart" role="img" aria-label="Sales over the last seven days"></div>
+            </section>
+            <section class="dashboard-card dashboard-payments" aria-labelledby="adminPaymentsHeading">
+              <div class="dashboard-card-heading"><div><h3 id="adminPaymentsHeading">Payment summary</h3><p>Today's collected sales</p></div></div>
+              <div class="dashboard-payment-list">
+                <div><span><i class="payment-dot payment-cash"></i>Cash</span><strong id="adminCashSales">KES 0.00</strong></div>
+                <div><span><i class="payment-dot payment-mpesa"></i>M-Pesa</span><strong id="adminMpesaSales">KES 0.00</strong></div>
+                <div><span><i class="payment-dot payment-credit"></i>Credit / other</span><strong id="adminOtherSales">KES 0.00</strong></div>
+              </div>
+              <button class="dashboard-inline-link dashboard-link" type="button" data-view="Reports">View reports <span aria-hidden="true">→</span></button>
+            </section>
+            <section class="dashboard-card dashboard-recent" aria-labelledby="adminRecentHeading">
+              <div class="dashboard-card-heading"><div><h3 id="adminRecentHeading">Recent sales</h3><p>Latest completed receipts</p></div><button class="dashboard-inline-link dashboard-link" type="button" data-view="Receipts">All receipts <span aria-hidden="true">→</span></button></div>
+              <div class="dashboard-table-wrap">
+                <table class="dashboard-table">
+                  <thead><tr><th>Receipt</th><th>Customer</th><th>Amount</th><th>Payment</th></tr></thead>
+                  <tbody id="adminRecentSales"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="dashboard-card dashboard-stock" aria-labelledby="adminStockHeading">
+              <div class="dashboard-card-heading"><div><h3 id="adminStockHeading">Stock status</h3><p><span class="stock-legend stock-ok"></span><span id="adminAdequateStock">0</span> healthy <span class="stock-legend stock-low-dot"></span><span id="adminRunningLow">0</span> low</p></div><button class="dashboard-inline-link dashboard-link" type="button" data-view="Inventory">Inventory <span aria-hidden="true">→</span></button></div>
+              <div class="dashboard-stock-columns"><span>Product</span><span>Qty / reorder</span></div>
+              <div class="dashboard-stock-list" id="adminStockAlerts"></div>
+            </section>
+          </section>
+        </section>
+
+        <section class="view-panel" data-view="Cashier Dashboard" hidden>
+          <div class="panel-header"><p class="eyebrow">CASHIER WORKSPACE</p><h2>Welcome, <span id="cashierDashboardName">Cashier</span></h2></div>
+          <div class="panel-grid">
+            <div class="panel-card"><span>My sales today</span><strong id="cashierDashboardSales">KES 0.00</strong></div>
+            <div class="panel-card"><span>Transactions today</span><strong id="cashierDashboardOrders">0</strong></div>
+          </div>
+          <div class="shift-card">
+            <div><p class="eyebrow">CASHIER SHIFT</p><strong id="cashierShiftStatus">No shift open</strong><small id="cashierShiftDetails">Open a shift before taking sales.</small></div>
+            <button class="primary-button" id="cashierShiftButton" type="button">Open shift</button>
+          </div>
+          <div class="module-toolbar" aria-label="Cashier shortcuts">
+            <button class="primary-button dashboard-link" type="button" data-view="Sales">＋ New sale</button>
+            <button class="secondary-button dashboard-link" type="button" data-view="Receipts">▧ Receipts</button>
+          </div>
+          <section class="admin-dashboard-section" aria-labelledby="cashierSalesHeading">
+            <div class="panel-header"><h2 id="cashierSalesHeading">Today's sales</h2></div>
+            <div class="panel-list dashboard-sales-list" id="cashierTodaySales"></div>
+          </section>
+        </section>
+
+        <section class="view-panel" data-view="Inventory" hidden>
+          <div class="inventory-page-heading">
+            <div class="panel-header"><p class="eyebrow">INVENTORY MANAGEMENT</p><h2>Stock control</h2></div>
+            <button class="secondary-button inventory-add-button" id="receiveStockButton" type="button">＋ Receive stock</button>
+            <button class="primary-button inventory-add-button" id="addProductButton">＋ Add product</button>
+          </div>
+          <div class="inventory-tabs" role="tablist" aria-label="Inventory sections">
+            <button type="button" role="tab" aria-selected="true" class="active" data-inventory-tab="Products">Products</button>
+            <button type="button" role="tab" aria-selected="false" data-inventory-tab="Stock In">Stock In</button>
+            <button type="button" role="tab" aria-selected="false" data-inventory-tab="Stock Out">Stock Out</button>
+            <button type="button" role="tab" aria-selected="false" data-inventory-tab="Suppliers">Suppliers</button>
+            <button type="button" role="tab" aria-selected="false" data-inventory-tab="Adjustments">Adjustments</button>
+            <button type="button" role="tab" aria-selected="false" data-inventory-tab="Reports">Reports</button>
+            <button type="button" role="tab" aria-selected="false" data-inventory-tab="Audit">Audit</button>
+          </div>
+          <div class="inventory-toolbar">
+            <div class="module-search inventory-search">⌕<input id="inventorySearch" placeholder="Search product, SKU or supplier" autocomplete="off" /></div>
+            <span class="inventory-toolbar-status" id="inventoryToolbarStatus">All products</span>
+          </div>
+          <div class="inventory-table" id="inventoryTable"></div>
+        </section>
+
+        <section class="view-panel" data-view="Customers" hidden>
+          <div class="panel-header"><p class="eyebrow">CUSTOMERS & LOYALTY</p><h2>Loyalty profiles</h2></div>
+          <div class="panel-list" id="customerList"></div>
+          <button class="secondary-button panel-command" id="campaignButton">✉ Send SMS campaign</button>
+        </section>
+
+        <section class="view-panel" data-view="Staff" hidden>
+          <div class="panel-header"><p class="eyebrow">EMPLOYEES</p><h2>Staff access</h2></div>
+          <div class="panel-list" id="staffList"></div>
+          <button class="primary-button panel-command" id="addAccountButton">＋ Add account</button>
+        </section>
+
+        <section class="view-panel" data-view="Reports" hidden>
+          <div class="panel-header"><p class="eyebrow">REPORTS & ANALYTICS</p><h2>Business summary</h2></div>
+          <div class="panel-grid">
+            <div class="panel-card"><span>Today</span><strong id="reportToday">KES 0.00</strong></div>
+            <div class="panel-card"><span>Net profit</span><strong id="reportProfit">KES 0.00</strong></div>
+            <div class="panel-card"><span>Orders</span><strong id="reportOrders">0</strong></div>
+          </div>
+          <div class="panel-list">
+            <div class="panel-row"><span>Top-selling product</span><strong id="reportTop">No sales yet</strong></div>
+            <div class="panel-row"><span>Payment mix</span><strong id="reportPaymentMix">—</strong></div>
+            <div class="panel-row"><span>VAT collected (16%)</span><strong id="reportVat">KES 0.00</strong></div>
+            <div class="panel-row"><span>Expenses recorded</span><strong id="reportExpenses">KES 0.00</strong></div>
+          </div>
+          <div class="panel-list"><div class="panel-row panel-row-ai"><span>✨ AI insight</span><strong id="aiInsight">Add a product to start selling</strong></div></div>
+          <div class="module-toolbar">
+            <button class="secondary-button" id="smsReportButton">Send daily SMS summary</button>
+            <button class="secondary-button panel-command" id="exportReportButton">⇩ Export report</button>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view="Expenses" hidden>
+          <div class="panel-header"><p class="eyebrow">EXPENSE TRACKING</p><h2>Business expenses</h2></div>
+          <div class="module-toolbar"><button class="primary-button" id="addExpenseButton">＋ Record expense</button></div>
+          <div class="panel-list" id="expenseList"><div class="panel-row"><span>No expenses recorded yet</span><strong>—</strong></div></div>
+        </section>
+
+        <section class="view-panel" data-view="Cash Book" hidden>
+          <div class="panel-header"><p class="eyebrow">CASH MANAGEMENT</p><h2>Cash book</h2></div>
+          <div class="panel-grid">
+            <div class="panel-card"><span>Cash balance</span><strong id="cashBookBalance">KES 0.00</strong></div>
+            <div class="panel-card"><span>Money in</span><strong id="cashBookIn">KES 0.00</strong></div>
+            <div class="panel-card"><span>Money out</span><strong id="cashBookOut">KES 0.00</strong></div>
+          </div>
+          <div class="module-toolbar"><button class="primary-button" id="addCashEntryButton">＋ Add cash entry</button></div>
+          <div class="panel-list" id="cashBookList"></div>
+        </section>
+
+        <section class="view-panel" data-view="Suppliers" hidden>
+          <div class="panel-header"><p class="eyebrow">SUPPLY CHAIN</p><h2>Suppliers & purchase orders</h2></div>
+          <div class="panel-list" id="supplierList"></div>
+          <div class="panel-header"><p class="eyebrow">AUTO-GENERATED</p><h2>Suggested purchase orders</h2></div>
+          <div class="panel-list" id="purchaseOrderList"></div>
+        </section>
+
+        <section class="view-panel" data-view="Settings" hidden>
+          <div class="panel-header"><p class="eyebrow">SETTINGS</p><h2>Store preferences</h2></div>
+          <div class="settings-grid">
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon settings-green">✦</span><div><h3>General</h3><p>Language, appearance, and alerts</p></div></div><div class="settings-fields">
+              <label class="setting-control"><span>Language & region</span><select id="languageSelect"><option value="en">English · Kenya</option><option value="sw" disabled>Kiswahili · Kenya (not available yet)</option></select></label>
+              <label class="setting-control"><span>Theme</span><select id="themeSelect"><option value="dark">Dark workspace</option><option value="light">Light workspace</option></select></label>
+              <label class="setting-control"><span>Background color</span><input id="backgroundColorInput" type="color" value="#1e1e1e"></label>
+              <label class="setting-toggle"><span><strong>Low-stock alerts</strong><small>Notify when stock reaches 5 or less</small></span><input id="lowStockAlertsToggle" type="checkbox" checked></label>
+              <label class="setting-toggle"><span><strong>Daily sales reports</strong><small>Prepare a daily summary for admin</small></span><input id="salesReportAlertsToggle" type="checkbox" checked></label>
+            </div></section>
+
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon settings-blue">KES</span><div><h3>Business</h3><p>Prices, taxes, and receipts</p></div></div><div class="settings-fields">
+              <label class="setting-control"><span>Store name</span><input id="storeNameInput" placeholder="Main Store"></label>
+              <label class="setting-control"><span>Business / shop name</span><input id="receiptShopNameInput" placeholder="DanLiz Shop"></label>
+              <label class="setting-control"><span>Receipt logo URL</span><input id="receiptLogoUrlInput" type="url" placeholder="https://example.com/logo.png"></label>
+              <label class="setting-control"><span>Receipt heading</span><input id="receiptHeaderInput" placeholder="SALES RECEIPT"></label>
+              <label class="setting-control"><span>Location</span><input id="receiptLocationInput" placeholder="Bondo, Siaya County"></label>
+              <label class="setting-control"><span>Phone</span><input id="receiptPhoneInput" placeholder="0712 345 678"></label>
+              <label class="setting-control"><span>Welcome tagline</span><input id="welcomeTaglineInput" placeholder="Smart POS Solutions for Modern Shops"></label>
+              <label class="setting-control"><span>Receipt footer</span><input id="receiptFooterInput" placeholder="Thank you for shopping with us"></label>
+              <label class="setting-control"><span>Return policy</span><input id="returnPolicyInput" placeholder="Goods once sold are not returnable."></label>
+              <label class="setting-control"><span>Receipt font size (px)</span><input id="receiptFontSizeInput" type="number" min="8" max="18" step="1" value="10"></label>
+              <label class="setting-control"><span>Receipt template</span><select id="receiptTemplateSelect"><option value="detailed">Detailed</option><option value="simple">Simple</option></select></label>
+              <label class="setting-control"><span>Currency</span><select id="currencySelect"><option value="KES">KES · Kenyan Shilling</option><option value="USD">USD · US Dollar</option><option value="EUR">EUR · Euro</option><option value="UGX">UGX · Uganda Shilling</option></select></label>
+              <label class="setting-control"><span>VAT rate (%)</span><input id="taxRateInput" type="number" min="0" max="100" step="0.5" value="0"></label>
+              <label class="setting-control"><span>Service charge (%)</span><input id="serviceChargeInput" type="number" min="0" max="100" step="0.5" value="0"></label>
+              <label class="setting-control"><span>Discount rule</span><select id="discountRuleSelect"><option value="percentage">Percentage discount</option><option value="fixed">Fixed amount discount</option></select></label>
+              <label class="setting-control"><span>M-Pesa service</span><input id="darajaEndpointInput" value="Authenticated POS service" readonly><small>Payment requests are routed through the signed-in POS server.</small></label>
+              <label class="setting-control"><span>Paybill / till number</span><input id="darajaShortcodeInput" inputmode="numeric" maxlength="6" value="6475866" placeholder="e.g. 174379"></label>
+            </div></section>
+
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon settings-pink">⌁</span><div><h3>Users & security</h3><p>Access and session protection</p></div></div><div class="settings-fields">
+              <label class="setting-control"><span>Login method</span><select id="loginMethodSelect"><option value="pin">PIN</option><option value="password">Password</option><option value="biometric" disabled>Biometric (not available)</option></select></label>
+              <label class="setting-control"><span>Session timeout</span><select id="sessionTimeoutSelect"><option value="0">Never</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></label>
+              <div class="setting-note"><strong>Role permissions</strong><span id="settingsRole">Admin</span><small>Manage accounts from the Staff panel</small></div>
+              <div class="setting-note"><strong>Active store</strong><span id="settingsStoreName">Main Store</span><small>Switch branches from the top bar</small></div>
+            </div></section>
+
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon settings-yellow">⚙</span><div><h3>Devices & payments</h3><p>Connect the tools at your counter</p></div></div><div class="settings-fields">
+              <label class="setting-control"><span>Receipt printer</span><select id="printerSelect"><option value="system">System print dialog</option></select><small>Choose the connected printer in your device's print dialog.</small></label>
+              <label class="setting-toggle"><span><strong>Barcode scanner</strong><small>Accept scanner input in the search bar</small></span><input id="scannerToggle" type="checkbox" checked></label>
+              <div class="payment-checks"><span>Payment methods</span><label><input id="mpesaToggle" type="checkbox" checked> M-Pesa</label><label><input id="airtelToggle" type="checkbox"> Airtel Money</label><label><input id="cardToggle" type="checkbox" checked> Card</label></div>
+              <label class="setting-toggle"><span><strong>Cash drawer</strong><small>Open drawer after completed cash sales</small></span><input id="cashDrawerToggle" type="checkbox"></label>
+            </div></section>
+
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon settings-blue">☁</span><div><h3>Backup & data</h3><p>Keep your store information portable</p></div></div><div class="settings-fields">
+              <label class="setting-toggle"><span><strong>Cloud backup</strong><small>Auto-sync when a secure sync service is connected</small></span><input id="cloudBackupToggle" type="checkbox"></label>
+              <label class="setting-toggle"><span><strong>Offline mode</strong><small>Keep selling and sync later</small></span><input id="offlineToggle" type="checkbox"></label>
+              <button class="secondary-button settings-export" id="exportSettingsButton">⇩ Export settings</button>
+              <button class="secondary-button" id="exportBusinessBackupButton" type="button">⇩ Export business backup</button>
+              <button class="secondary-button" id="importBusinessBackupButton" type="button">⇧ Restore business backup</button>
+              <input id="businessBackupFile" type="file" accept="application/json,.json" hidden>
+              <small>Local backups include sales, stock, expenses, and settings, but exclude staff accounts and passwords.</small>
+              <button class="secondary-button settings-reset" id="resetSettingsButton">↺ Reset settings</button>
+            </div></section>
+
+            <section class="settings-card"><div class="settings-card-heading"><span class="settings-icon settings-green">↻</span><div><h3>Application updates</h3><p>Updates download automatically</p></div></div><div class="settings-fields">
+              <div class="setting-note"><strong>Update status</strong><span id="updateStatus" aria-live="polite">Checking update status…</span><small>Downloaded updates install when you restart the app.</small></div>
+              <button class="secondary-button" id="checkForUpdatesButton" type="button">Check for updates</button>
+              <button class="primary-button" id="installUpdateButton" type="button" hidden>Install and restart</button>
+            </div></section>
+          </div>
+          <button class="primary-button panel-command" id="saveSettingsButton">Save settings</button>
+        </section>
+
+        <section class="view-panel" data-view="Receipts" hidden>
+          <div class="panel-header"><p class="eyebrow">RECEIPT PREVIEW</p><h2>Digital receipt</h2></div>
+          <div class="receipt-preview" id="receiptPreview"><strong id="receiptStore">DanLiz Ltd.</strong><span>Thank you for shopping with us</span><hr><div id="receiptLines"><span>Complete a sale to see a receipt</span></div></div><div class="receipt-actions"><button class="primary-button" id="printReceiptButton">▧ Print receipt</button><button class="secondary-button" id="sendReceiptButton">Send to WhatsApp</button></div>
+        </section>
+
+        <section class="view-panel" data-view="Returns" hidden>
+          <div class="panel-header"><p class="eyebrow">RETURNS & REFUNDS</p><h2>Process a sale return</h2><p>Select a completed sale to record eligible returned items, log the refund against the original payment method, and restore inventory. Process the payment separately.</p></div>
+          <div class="panel-list" id="returnSalesList"></div>
+          <div class="panel-header"><p class="eyebrow">RECENT ACTIVITY</p><h2>Return history</h2></div>
+          <div class="panel-list" id="returnsHistoryList"></div>
+        </section>
+
+        <section class="view-panel" data-view="Operations" hidden>
+          <div class="panel-header"><p class="eyebrow">BUSINESS OPERATIONS</p><h2>Everything in one place</h2></div>
+          <div class="panel-grid">
+            <div class="panel-card"><span>Active store</span><strong>Marsabit Main</strong><small>1 of 3 branches</small></div>
+            <div class="panel-card"><span>Offline mode</span><strong>Ready</strong><small>Last sync 2 min ago</small></div>
+            <div class="panel-card"><span>VAT this month</span><strong>KES 8,460</strong><small>Tax report available</small></div>
+          </div>
+          <div class="operations-grid">
+            <article class="operation-card"><span class="operation-icon">⌂</span><div><h3>Multi-store</h3><p>Manage Marsabit Main, East Branch, and Market Stall.</p></div><button class="row-action" data-operation="stores">Manage</button></article>
+            <article class="operation-card"><span class="operation-icon">⌁</span><div><h3>Expenses</h3><p>Rent, salaries, utilities, and other costs.</p></div><button class="row-action" data-operation="expense">Add expense</button></article>
+            <article class="operation-card"><span class="operation-icon">▱</span><div><h3>Suppliers</h3><p>Purchase orders and delivery tracking.</p></div><button class="row-action" data-operation="suppliers">View suppliers</button></article>
+            <article class="operation-card"><span class="operation-icon">⚿</span><div><h3>Roles & access</h3><p>Cashier and admin permissions are protected.</p></div><button class="row-action" data-operation="roles">Manage roles</button></article>
+            <article class="operation-card"><span class="operation-icon">◎</span><div><h3>Currency & wallets</h3><p>KES, USD, M-Pesa, PayPal, and BNPL.</p></div><button class="row-action" data-operation="payments">Configure</button></article>
+            <article class="operation-card"><span class="operation-icon">✧</span><div><h3>AI insights</h3><p>Reorder sugar soon; Blue Band is trending.</p></div><button class="row-action" data-operation="insights">Open insights</button></article>
+          </div>
+          <div class="panel-list"><div class="panel-row"><span>Notifications</span><strong>6 low-stock alerts · Daily summary ready</strong></div><div class="panel-row"><span>Accounting integrations</span><strong>QuickBooks · Xero · Dynamics 365</strong></div><div class="panel-row"><span>Customer feedback & marketing</span><strong>Campaigns and post-sale ratings</strong></div></div>
+        </section>
+
+        <aside class="sale-panel">
+          <div class="sale-panel-heading">
+            <div><p class="eyebrow">CURRENT SALE</p><h2>Sale #SALE-2084</h2></div>
+            <label class="sale-type-picker" for="saleTypeSelect">
+              <span>Sale type</span>
+              <select id="saleTypeSelect" aria-label="Select sale type">
+                <option value="retail">Retail</option>
+                <option value="wholesale">Wholesale</option>
+                <option value="special">Special sale</option>
+              </select>
+            </label>
+            <span class="sale-badge" id="saleTypeBadge">Retail</span>
+          </div>
+          <div class="summary-body">
+            <div class="summary-row"><span>Subtotal</span><strong id="subtotal">0.00</strong></div>
+            <div class="summary-row muted"><span>Discount</span><button class="add-discount" id="discountButton">Add discount</button></div>
+            <div class="summary-row muted"><span>VAT (<span id="taxRateLabel">0%</span>)</span><strong id="tax">0.00</strong></div>
+            <div class="summary-row muted"><span>Service charge (<span id="serviceChargeLabel">0%</span>)</span><strong id="serviceCharge">0.00</strong></div>
+          </div>
+          <label class="branch-control" for="storeSelect">
+            <span>Branch</span>
+            <select id="storeSelect" class="store-select" aria-label="Select store branch">
+              <option>Main Store</option>
+              <option>Westlands Branch</option>
+              <option>Marsabit Branch</option>
+            </select>
+          </label>
+          <div class="sale-meta"><span>Cashier: <strong id="cashierName">Not signed in</strong></span><span id="syncStatus">Online</span></div>
+          <div class="action-grid">
+            <button class="action-button" id="deliveryButton"><span class="action-icon">▱</span><span>Direct delivery</span></button>
+            <button class="action-button" id="assignButton"><span class="action-icon">▰</span><span>Assign delivery guy</span></button>
+            <button class="action-button" id="holdButton"><span class="action-icon">Ⅱ</span><span>Hold sale</span></button>
+            <button class="action-button" id="resumeHeldSaleButton"><span class="action-icon">▶</span><span>Held sales <strong id="heldSalesCount">0</strong></span></button>
+            <button class="action-button" id="refreshButton"><span class="action-icon">⟳</span><span>Refresh</span></button>
+          </div>
+          <div class="checkout-footer">
+            <div class="summary-row total"><span>Total due</span><strong id="total">0.00</strong></div>
+            <div class="points-row"><span>Points earned</span><strong id="points">0 pts</strong></div>
+            <div class="payment-actions">
+              <button class="payment-button cash" id="cashButton"><span>Cash</span><strong>F2</strong></button>
+              <button class="payment-button card" id="cardButton"><span>Card</span><strong>F4</strong></button>
+              <button class="payment-button mpesa" id="mpesaStkButton"><span>M-Pesa STK</span><strong>Prompt</strong></button>
+              <button class="payment-button till" id="paybillButton"><span>Till / Paybill</span><strong>Manual</strong></button>
+              <button class="payment-button split" id="splitPaymentButton"><span>Split payment</span><strong>Cash + M-Pesa</strong></button>
+            </div>
+            <button class="pending-payment-button" id="pendingMpesaButton" type="button" hidden>
+              M-Pesa pending <span id="pendingMpesaCount">0</span>
+            </button>
+            <button class="new-sale-button" id="newSaleButton">＋ New sale</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="modal" class="modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header"><h2 id="modalTitle"></h2><button class="modal-close" id="modalClose" aria-label="Close dialog">×</button></div>
+        <div id="modalBody" class="modal-body"></div>
+        <div id="modalActions" class="modal-actions"></div>
+      </div>
+    </div>
+  </div>
+  <div id="floatingCartRoot"></div>
+  </div><!-- /#appView -->
+
+  <!-- WELCOME-BOOT-START -->
+  <div id="appLoader" class="app-loader" aria-live="polite" aria-label="Loading Tajiri POS">
+    <div class="loader-wrap">
+      <div class="loader-ring"></div>
+      <div class="loader-text">Loading POS...</div>
+    </div>
+  </div>
+
+  <!-- WELCOME-VIEW-START -->
+  <div id="welcomeView" hidden>
+    <nav class="site-nav" aria-label="Welcome navigation">
+      <a class="nav-brand" href="#home"><span class="nav-brand-mark">t</span><span class="nav-brand-text">Tajiri POS</span></a>
+      <div class="nav-more">
+        <a class="nav-link" href="main.html">Pages</a>
+        <button type="button" class="nav-link nav-more-btn" id="navMoreBtn" aria-expanded="false" aria-haspopup="true">More ▾</button>
+        <div class="nav-more-menu" id="navMoreMenu" hidden>
+          <button type="button" class="nav-link" data-modal-open="modal-about">ⓘ About</button>
+          <button type="button" class="nav-link" data-modal-open="modal-features">▤ POS Features</button>
+          <button type="button" class="nav-link" data-modal-open="modal-downloads">⇩ Downloads</button>
+          <button type="button" class="nav-link" data-modal-open="modal-contact">✉ Contact</button>
+          <div class="more-sep"></div>
+          <button type="button" class="nav-link" data-modal-open="modal-access">▶ Try the demo →</button>
+          <button type="button" class="nav-link" data-modal-open="modal-downloads">📥 Download software</button>
+          <div class="more-sep"></div>
+          <span class="more-chip">▣ Fast checkout</span>
+          <span class="more-chip">▤ Inventory</span>
+          <span class="more-chip">▥ Reports</span>
+          <span class="more-chip">☁ Offline</span>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="home-section" id="home">
+        <div class="hero-ladybirds" aria-hidden="true">
+          <span class="ladybird l1"></span>
+          <span class="ladybird l2"></span>
+          <span class="ladybird l3"></span>
+        </div>
+        <div class="hero-card">
+          <img class="hero-avatar" src="assets/logo.png" alt="Tajiri POS logo" width="84" height="84" />
+          <h1 id="welcomeHeroTitle">Welcome to <span class="grad" id="welcomeBrandName">Tajiri POS</span></h1>
+          <p class="tagline" id="welcomeTagline">Smart POS Solutions for Modern Shops</p>
+          <div class="hero-actions">
+            <button type="button" class="hero-action primary" data-modal-open="modal-access">Staff sign in</button>
+            <button type="button" class="hero-action secondary" id="openSignupButton">Create business account</button>
+            <a class="hero-action download-link" href="#download-installer" data-installer-download>Download Tajiri POS</a>
+          </div>
+          <p class="auth-sub">New to Tajiri POS? Set up your business in a few simple steps.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>© <span id="heroYear"></span> <span id="welcomeFooterBrand">Tajiri POS</span> · <span id="welcomeFooterLocation">Bondo, Siaya County</span> · <span id="heroAccounts">—</span></span>
+    </footer>
+
+    <div class="modal-layer" id="modal-about" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="About Tajiri POS">
+        <div class="modal-head"><h2>About Tajiri POS</h2><button type="button" class="modal-close" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">
+          <p class="section-sub">A local-first retail workspace for sales, inventory, customers, reports and cash management — built for Kenyan shops and businesses.</p>
+          <div class="about-grid">
+            <div class="about-card"><span>⌂</span><strong>Multi-store</strong><small>Manage branches, stores and market stalls from one place.</small></div>
+            <div class="about-card"><span>⌁</span><strong>M-Pesa ready</strong><small>STK push via Daraja, paybill, till and split payments.</small></div>
+            <div class="about-card"><span>⚿</span><strong>Role-based access</strong><small>Admin, manager and cashier permissions built in.</small></div>
+            <div class="about-card"><span>✧</span><strong>AI insights</strong><small>Reorder suggestions and daily summaries for owners.</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer" id="modal-features" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="POS System Showcase">
+        <div class="modal-head"><h2>POS System Showcase</h2><button type="button" class="modal-close" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">
+          <div class="showcase">
+            <div class="showcase-shot" aria-hidden="true">
+              <div class="shot-topbar"><b></b><b></b><b></b><i>Main Store</i></div>
+              <div class="shot-cols">
+                <div class="shot-side"><b></b><b></b><b></b></div>
+                <div class="shot-main">
+                  <div class="shot-row search"></div>
+                  <div class="shot-row"></div>
+                  <div class="shot-row short"></div>
+                  <div class="shot-row short"></div>
+                </div>
+                <div class="shot-panel"><b class="shot-total"></b><b class="shot-btn"></b><b class="shot-btn s"></b></div>
+              </div>
+            </div>
+            <ul class="feature-list">
+              <li><span>⌕</span><div><strong>Login & role-based access</strong><small>Secure sign-in with admin, manager and cashier roles.</small></div></li>
+              <li><span>▤</span><div><strong>Product management</strong><small>Stock levels, barcodes, low-stock alerts and suppliers.</small></div></li>
+              <li><span>▣</span><div><strong>Sales & payments</strong><small>Cash, M-Pesa, card, PayPal, BNPL and split payments.</small></div></li>
+              <li><span>▧</span><div><strong>Receipts</strong><small>Digital receipts you can print or send to WhatsApp.</small></div></li>
+              <li><span>▥</span><div><strong>Reports</strong><small>Daily sales, profit, VAT, payment mix and AI insights.</small></div></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer" id="modal-access" hidden>
+      <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-label="Staff sign in">
+        <div class="modal-head"><h2>Staff sign in</h2><button type="button" class="modal-close" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">
+          <form class="auth-form active" id="loginForm" novalidate>
+            <h2>Welcome back</h2>
+            <p class="auth-sub">Sign in to open your workspace.</p>
+            <label>Username or email
+              <input id="loginIdentity" type="text" autocomplete="username" placeholder="e.g. amina or amina@example.com" required />
+            </label>
+            <label>Password
+              <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required />
+            </label>
+            <div class="auth-row">
+              <label class="auth-check"><input type="checkbox" id="rememberLogin" /> Remember me</label>
+              <button type="button" class="auth-link" id="forgotLink">Forgot password?</button>
+            </div>
+            <button type="submit" class="auth-submit" id="loginSubmit">Sign in →</button>
+            <p class="auth-error" id="loginError" hidden></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer" id="modal-password-reset" hidden>
+      <div class="modal-card auth-card" role="dialog" aria-modal="true" aria-labelledby="passwordResetTitle">
+        <div class="modal-head"><h2 id="passwordResetTitle">Reset your password</h2><button type="button" class="modal-close" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">
+          <p class="auth-sub">Enter your email address or phone number. We’ll send a 6-digit reset code by SMS or email — or a secure reset link if you use Firebase sign-in.</p>
+          <form class="auth-form active" id="passwordResetForm" novalidate>
+            <label>Email or phone number
+              <input id="passwordResetIdentity" type="text" autocomplete="username" placeholder="you@example.com or 07XX XXX XXX" required />
+            </label>
+            <button type="submit" class="auth-submit" id="passwordResetSubmit">Send reset code</button>
+            <p class="auth-error" id="passwordResetError" role="status" aria-live="polite" hidden></p>
+          </form>
+          <form class="auth-form" id="passwordResetConfirmForm" hidden novalidate>
+            <label>6-digit code
+              <input id="passwordResetCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required />
+            </label>
+            <label>New password
+              <input id="passwordResetNewPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required />
+            </label>
+            <button type="submit" class="auth-submit" id="passwordResetConfirmSubmit">Set new password</button>
+            <p class="auth-error" id="passwordResetConfirmError" role="status" aria-live="polite" hidden></p>
+            <p class="auth-sub">Code not arrived? <a href="#" id="passwordResetResend">Resend code</a></p>
+          </form>
+          <p class="auth-sub">For store accounts managed by the local or MySQL service, contact your administrator to reset the password.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer" id="modal-downloads" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Download the software">
+        <div class="modal-head"><h2>Download the software</h2><button type="button" class="modal-close" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">
+          <div class="download-grid">
+            <a class="dl-card" href="downloads/DanLiz-POS-demo.apk" data-release-asset="DanLiz-POS-demo.apk" download>
+              <span>▾</span><strong>Android demo</strong><small>DanLiz-POS-demo.apk</small>
+            </a>
+            <a class="dl-card" href="#download-installer" data-release-asset="TajiriPOS-1.0.0-setup.exe" data-installer-download>
+              <span>▾</span><strong>Windows installer</strong><small>TajiriPOS-1.0.0-setup.exe</small>
+            </a>
+            <a class="dl-card" href="downloads/DanLiz-POS-documentation.pdf" data-release-asset="DanLiz-POS-documentation.pdf" download>
+              <span>▤</span><strong>Documentation</strong><small>DanLiz-POS-documentation.pdf</small>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-layer" id="modal-contact" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Contact">
+        <div class="modal-head"><h2>Contact</h2><button type="button" class="modal-close" data-modal-close aria-label="Close">×</button></div>
+        <div class="modal-body">
+          <p class="section-sub">Questions, demos or custom setups — reach out any time.</p>
+          <div class="contact-list">
+            <a href="mailto:hello@danlizpos.example">✉ hello@danlizpos.example</a>
+            <a href="https://github.com/" target="_blank" rel="noopener">⌥ GitHub</a>
+            <a href="https://www.linkedin.com/" target="_blank" rel="noopener">in LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /#welcomeView -->
+
+  <div id="signupView" hidden>
+    <div id="signupRoot"></div>
+  </div>
+
+  <div id="toast" class="toast auth-toast" role="status"></div>
+  <!-- WELCOME-VIEW-END -->
+  <!-- WELCOME-BOOT-END -->
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="floating-cart.js"></script>
+  <script src="signup.js"></script>
+  <script>
+    window.firebaseAuth = null;
+    window.firebaseDb = null;
+    window.TAJIRI_GITHUB_REPOSITORY = "__TAJIRI_GITHUB_REPOSITORY__";
+    const firebaseConfig = {
+      apiKey: "AIzaSyBFED7cWf-yOJw6KabJC2XcZWbBn4fzqig",
+      authDomain: "my-tajiri-pos.firebaseapp.com",
+      projectId: "my-tajiri-pos",
+      storageBucket: "my-tajiri-pos.firebasestorage.app",
+      messagingSenderId: "674233610758",
+      appId: "1:674233610758:web:6281aa9dbd2b9e75754987",
+      measurementId: "G-K6H8TG68SF"
+    };
+
+    window.TAJIRI_FIREBASE_CONFIG = firebaseConfig;
+
+    if (window.firebase && window.TAJIRI_FIREBASE_CONFIG) {
+      const config = window.TAJIRI_FIREBASE_CONFIG;
+      const hasRealValues = config.apiKey && !config.apiKey.startsWith("REPLACE_");
+      if (hasRealValues) {
+        try {
+          const app = firebase.initializeApp(config);
+          window.firebaseAuth = firebase.auth();
+          window.firebaseDb = firebase.firestore();
+          console.log("Firebase connected:", app.name);
+        } catch (error) {
+          console.warn("Firebase initialization failed:", error);
+        }
+      }
+    }
+  </script>
+  <script>
+    (async function () {
+      const appView = document.getElementById("appView");
+      const welcomeView = document.getElementById("welcomeView");
+      const noLoginAccess = __TAJIRI_NO_LOGIN_ACCESS__;
+      const roleShell = new URLSearchParams(window.location.search).get("roleShell")?.toLowerCase() || "";
+      const requestedRole = /(?:^|\/)(admin|cashier)(?:\.html)?\/?$/i.exec(window.location.pathname || "")?.[1]?.toLowerCase() ||
+        (roleShell === "admin" || roleShell === "cashier" ? roleShell : "");
+      const embeddedRoleShell = roleShell === "admin" || roleShell === "cashier";
+      let authUser = null;
+      if (noLoginAccess === true) {
+        const role = requestedRole === "cashier" ? "cashier" : "admin";
+        authUser = {
+          name: role === "admin" ? "POS Administrator" : "POS Cashier",
+          username: role === "admin" ? "local-admin" : "local-cashier",
+          role,
+        };
+      } else {
+        try {
+          const response = await fetch("/api/auth/session", {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+          if (response.ok) {
+            const result = await response.json();
+            if (result.user && ["admin", "manager", "cashier"].includes(result.user.role)) {
+              authUser = result.user;
+            }
+          }
+        } catch (error) {
+          console.error("Could not verify the POS session:", error);
+        }
+      }
+      const role = String(authUser?.role || "").toLowerCase();
+      const inApp = noLoginAccess === true || Boolean(authUser);
+      const currentPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
+      const appRole = role === "admin" || role === "manager" ? "admin" : "cashier";
+      const navigationTarget = embeddedRoleShell && window.top !== window ? window.top : window;
+      const targetUrl = new URL(`${appRole}.html`, navigationTarget.location.href);
+      if (targetUrl.protocol !== "file:") {
+        targetUrl.pathname = `/${appRole}.html`;
+      }
+      targetUrl.search = "";
+      targetUrl.hash = "";
+      window.__TAJIRI_NO_LOGIN_ACCESS = noLoginAccess;
+      window.__tajiriRequestedRole = requestedRole;
+      window.__tajiriInApp = inApp;
+      window.__tajiriAuthUser = authUser;
+
+      if (!noLoginAccess && inApp && role) {
+        const targetRolePath = targetUrl.pathname;
+        if (requestedRole && requestedRole !== appRole) {
+          if (embeddedRoleShell && window.top !== window) {
+            window.top.location.replace(targetUrl.href);
+            return;
+          }
+          if (!embeddedRoleShell) {
+            window.location.replace(targetUrl.href);
+            return;
+          }
+        }
+        if (!requestedRole && !embeddedRoleShell && currentPath !== targetRolePath &&
+            (currentPath === "/" || currentPath === "/index.html" || ["/admin", "/cashier"].includes(currentPath))) {
+          window.location.replace(targetRolePath);
+          return;
+        }
+      }
+
+      const script = document.createElement("script");
+      if (inApp) {
+        welcomeView.hidden = true;
+        appView.hidden = false;
+        document.getElementById("welcomeStyles").disabled = true;
+        document.getElementById("floatingCartStyles").disabled = false;
+        window.TajiriFloatingCart?.mount(document.getElementById("floatingCartRoot"));
+        script.src = "app.js";
+      } else {
+        appView.hidden = true;
+        welcomeView.hidden = false;
+        document.getElementById("appStyles").disabled = true;
+        document.getElementById("floatingCartStyles").disabled = true;
+        script.src = "welcome.js";
+      }
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

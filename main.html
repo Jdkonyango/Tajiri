@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Tajiri POS · Main Menu</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color-scheme: dark;
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      background: #0b1220;
+      color: #eef4ff;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 24px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(700px 500px at 12% 8%, rgb(37 99 235 / 17%), transparent 68%),
+        radial-gradient(620px 480px at 92% 84%, rgb(6 182 212 / 11%), transparent 65%),
+        #0b1220;
+      font: 16px/1.5 "DM Sans", "Segoe UI", sans-serif;
+    }
+    main { width: min(100%, 1040px); }
+    header { max-width: 660px; margin: 0 auto 34px; text-align: center; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+      color: #b8c8df;
+      font-size: .82rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .brand-mark {
+      display: inline-grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgb(125 211 252 / 35%);
+      border-radius: 12px;
+      color: #071321;
+      background: linear-gradient(145deg, #8be4ff, #63a8ff);
+      box-shadow: 0 8px 24px rgb(45 144 255 / 20%);
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: #67d9f4;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -.055em; line-height: 1.08; }
+    header p { margin: 14px 0 0; color: #a6b5ca; font-size: 1.05rem; }
+    .page-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .page-link {
+      position: relative;
+      min-height: 218px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border: 1px solid #263650;
+      border-radius: 18px;
+      color: inherit;
+      background: linear-gradient(155deg, rgb(24 37 58 / 94%), rgb(15 25 42 / 96%));
+      text-decoration: none;
+      box-shadow: 0 16px 38px rgb(0 0 0 / 16%), inset 0 1px rgb(255 255 255 / 4%);
+      transition: border-color .18s ease, transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .page-link:hover, .page-link:focus-visible {
+      transform: translateY(-4px);
+      border-color: #5abfe9;
+      background: linear-gradient(155deg, #1d3452, #132943);
+      box-shadow: 0 22px 48px rgb(0 0 0 / 28%), 0 0 0 3px rgb(56 189 248 / 10%);
+      outline: none;
+    }
+    .page-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 26px;
+      place-items: center;
+      border: 1px solid rgb(103 217 244 / 20%);
+      border-radius: 14px;
+      background: rgb(56 189 248 / 9%);
+      color: #73dafa;
+      font-size: 25px;
+    }
+    .page-link strong { font-size: 1.18rem; letter-spacing: -.015em; }
+    .page-link span:last-child { max-width: 29ch; margin-top: 8px; color: #a6b5ca; line-height: 1.55; }
+    .page-link::after {
+      position: absolute;
+      right: 23px;
+      bottom: 23px;
+      color: #76cfee;
+      content: "→";
+      font-size: 1.15rem;
+      transition: transform .18s ease;
+    }
+    .page-link:hover::after { transform: translateX(4px); }
+    footer { margin-top: 24px; color: #8494aa; text-align: center; font-size: .88rem; }
+    @media (max-width: 720px) {
+      body { padding: 36px 18px; }
+      .page-links { grid-template-columns: 1fr; }
+      .page-link { min-height: 170px; }
+      .page-icon { margin-bottom: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">t</span><span>Tajiri terminal</span></div>
+      <p class="eyebrow">Point of sale workspace</p>
+      <h1>Tajiri POS</h1>
+      <p>Choose a workspace to continue.</p>
+    </header>
+    <nav class="page-links" aria-label="Application pages">
+      <a class="page-link" href="index.html">
+        <span class="page-icon" aria-hidden="true">⌂</span>
+        <strong>Main application</strong>
+        <span>Open the app’s standard sign-in and workspace.</span>
+      </a>
+      <a class="page-link" href="admin.html">
+        <span class="page-icon" aria-hidden="true">▦</span>
+        <strong>Admin</strong>
+        <span>Sign in to manage products, staff, reports, and settings.</span>
+      </a>
+      <a class="page-link" href="cashier.html">
+        <span class="page-icon" aria-hidden="true">▣</span>
+        <strong>Cashier</strong>
+        <span>Sign in to start a shift and process sales.</span>
+      </a>
+    </nav>
+    <footer>Sign in with the account assigned to your role.</footer>
+  </main>
+</body>
+</html>
